@@ -1,0 +1,261 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d19">
+  <title>ConnectSpace | Developer API Explorer</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="brand">Connect<span>Space.</span></div>
+
+    <div class="nav-actions">
+      <div class="nav-tag">DEVELOPER API EXPLORER</div>
+
+      <% if (loggedInUser) { %>
+        <div class="user-menu">
+          <img src="<%= loggedInUser.avatar_url %>" alt="GitHub profile">
+          <span><%= loggedInUser.login %></span>
+          <a href="/auth/logout" class="auth-button logout-button">Logout</a>
+        </div>
+      <% } else { %>
+        <a href="/auth/github" class="auth-button">Login with GitHub ↗</a>
+      <% } %>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section class="hero">
+      <div class="eyebrow">EXPLORE THE DEVELOPER WORLD</div>
+
+      <h1>
+        Discover developers.<br>
+        <span>Explore their work.</span>
+      </h1>
+
+      <p>
+        Search any GitHub username to explore their profile,
+        repositories and developer activity.
+      </p>
+
+      <form action="/search" method="GET" class="search-form">
+        <span class="search-icon">⌕</span>
+
+        <input
+          type="text"
+          name="username"
+          placeholder="Enter GitHub username..."
+          value="<%= username %>"
+          required
+        >
+
+        <button type="submit">Explore Profile →</button>
+      </form>
+
+      <div class="search-note">
+        POWERED BY GITHUB REST API
+      </div>
+
+      <% if (loggedInUser) { %>
+        <div class="welcome-message">
+          Welcome back, <strong><%= loggedInUser.name || loggedInUser.login %></strong>!
+          Your GitHub account is connected.
+        </div>
+      <% } %>
+    </section>
+
+    <% if (error) { %>
+      <div class="alert"><%= error %></div>
+    <% } %>
+
+    <% if (user) { %>
+
+      <section class="profile-section">
+
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">SEARCH RESULT</div>
+            <h2>Developer Profile</h2>
+          </div>
+
+          <span class="status">PROFILE FOUND</span>
+        </div>
+
+        <div class="profile-card">
+
+          <img
+            class="avatar"
+            src="<%= user.avatar_url %>"
+            alt="GitHub avatar"
+          >
+
+          <div class="profile-info">
+
+            <h2><%= user.name || user.login %></h2>
+
+            <a
+              href="<%= user.html_url %>"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              @<%= user.login %> ↗
+            </a>
+
+            <p><%= user.bio || "No bio available." %></p>
+
+            <div class="stats">
+              <div>
+                <strong><%= user.public_repos %></strong>
+                <small>Repositories</small>
+              </div>
+
+              <div>
+                <strong><%= user.followers %></strong>
+                <small>Followers</small>
+              </div>
+
+              <div>
+                <strong><%= user.following %></strong>
+                <small>Following</small>
+              </div>
+            </div>
+
+            <% if (user.location) { %>
+              <p class="location">⌖ <%= user.location %></p>
+            <% } %>
+
+            <button
+              type="button"
+              id="copyProfileLink"
+              class="auth-button"
+              data-profile-url="<%= user.html_url %>"
+            >
+              Copy GitHub Profile Link
+            </button>
+
+          </div>
+        </div>
+      </section>
+
+      <section class="repos-section">
+
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">LATEST PROJECTS</div>
+            <h2>Public Repositories</h2>
+          </div>
+
+          <span class="repo-count">
+            <%= repos.length %> repositories shown
+          </span>
+        </div>
+
+        <% if (repos.length > 0) { %>
+
+          <input
+            type="search"
+            id="repoSearch"
+            class="repo-search"
+            placeholder="Filter repositories by name, language or description..."
+            aria-label="Filter repositories"
+          >
+
+          <div class="repo-grid">
+
+            <% repos.forEach(repo => { %>
+
+              <article class="repo-card">
+
+                <div class="repo-top">
+                  <span class="repo-icon">⌘</span>
+                  <span class="repo-visibility">PUBLIC</span>
+                </div>
+
+                <h3>
+                  <a
+                    href="<%= repo.html_url %>"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <%= repo.name %> ↗
+                  </a>
+                </h3>
+
+                <p>
+                  <%= repo.description || "No description provided." %>
+                </p>
+
+                <div class="repo-meta">
+                  <span>● <%= repo.language || "Not specified" %></span>
+                  <span>★ <%= repo.stargazers_count %></span>
+                  <span>⑂ <%= repo.forks_count %></span>
+                </div>
+
+              </article>
+
+            <% }) %>
+
+          </div>
+
+          <p id="noRepoMatch" class="empty-state" hidden>
+            No matching repositories found.
+          </p>
+
+        <% } else { %>
+
+          <div class="empty-state">
+            No public repositories found.
+          </div>
+
+        <% } %>
+
+      </section>
+
+    <% } else { %>
+
+      <section class="features">
+
+        <div class="feature-card">
+          <span>01</span>
+          <h3>Profile Discovery</h3>
+          <p>
+            Retrieve developer information using the GitHub API.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <span>02</span>
+          <h3>Repository Explorer</h3>
+          <p>
+            Discover public projects, programming languages and stars.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <span>03</span>
+          <h3>API Protection</h3>
+          <p>
+            Rate limiting and error handling for reliable API requests.
+          </p>
+        </div>
+
+      </section>
+
+    <% } %>
+
+  </main>
+
+  <footer>
+    <p>
+      © 2026 ConnectSpace. Built with Node.js, Express & GitHub API.
+    </p>
+  </footer>
+
+  <script src="/js/app.js" defer></script>
+</body>
+</html>
